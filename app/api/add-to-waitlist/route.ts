@@ -25,14 +25,27 @@ export async function POST(request: Request) {
     // Create a new Google Sheets API client.
     const sheets = google.sheets({ version: 'v4', auth });
 
+    // Retrieve the emails from the spreadsheet to check if the email already exists.
+    const emailResponse = await sheets.spreadsheets.values.get({
+      spreadsheetId: process.env.SPREADSHEET_ID,
+      range: 'Sheet1!B:B', // Assuming emails are in column B of "Sheet1"
+    });
+
+    const existingEmails = emailResponse.data.values ? emailResponse.data.values.flat() : [];
+
+    // Check if the email already exists.
+    if (existingEmails.includes(email)) {
+      return NextResponse.json({ message: 'Already in waitlist', alreadyExists: true });
+    }
+
     // Retrieve the current values from the spreadsheet to determine the next available ID.
-    const response = await sheets.spreadsheets.values.get({
+    const idResponse = await sheets.spreadsheets.values.get({
       spreadsheetId: process.env.SPREADSHEET_ID,
       range: 'Sheet1!A:A', // Assuming the IDs are in column A of "Sheet1"
     });
 
     // Calculate the next ID based on the number of existing rows.
-    const nextId = (response.data.values ? response.data.values.length : 0) + 1;
+    const nextId = (idResponse.data.values ? idResponse.data.values.length : 0) + 1;
 
     // Append the new row to the spreadsheet with the next ID, email, and current timestamp.
     await sheets.spreadsheets.values.append({

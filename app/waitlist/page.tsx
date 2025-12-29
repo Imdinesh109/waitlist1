@@ -13,6 +13,7 @@ export default function WaitlistPage() {
   const [loading, setLoading] = useState(false)
   const [showModal, setShowModal] = useState(false)
   const [error, setError] = useState("")
+  const [alreadyExists, setAlreadyExists] = useState(false)
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -29,6 +30,8 @@ export default function WaitlistPage() {
       });
 
       if (response.ok) {
+        const data = await response.json()
+        setAlreadyExists(data.alreadyExists || false)
         setSubmitted(true)
         setShowModal(true)
         setEmail("")
@@ -96,10 +99,12 @@ export default function WaitlistPage() {
               ) : (
                 <div className="space-y-4">
                   <div className="p-4 rounded-lg bg-green-500/20 border border-green-500/50">
-                    <p className="text-green-300 text-center font-medium">✓ Successfully joined the waitlist!</p>
+                    <p className="text-green-300 text-center font-medium">
+                      {alreadyExists ? "✓ You're already on the waitlist!" : "✓ Successfully joined the waitlist!"}
+                    </p>
                   </div>
                   <p className="text-sm text-white/60 text-center">
-                    Check your email for confirmation. We'll notify you as soon as we launch.
+                    {alreadyExists ? "We'll notify you as soon as we launch." : "Check your email for confirmation. We'll notify you as soon as we launch."}
                   </p>
                 </div>
               )}
@@ -145,7 +150,7 @@ export default function WaitlistPage() {
               <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-gradient-to-br from-green-400/30 to-emerald-400/30 border border-green-400/50">
                 <span className="text-3xl">✓</span>
               </div>
-              <h2 className="text-2xl font-bold text-white">You're In!</h2>
+              <h2 className="text-2xl font-bold text-white">{alreadyExists ? "you're already in" : "You're In!"}</h2>
               <p className="text-white/60">Thank you for joining our waitlist. We're excited to have you on board.</p>
             </div>
 
